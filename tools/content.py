@@ -36,9 +36,10 @@ T = {
         "n_why": "What it does", "n_links_h": "Links",
         "n_obs_h": "Works with Obsidian vaults",
         "n_obs_p": "Notora opens an existing Obsidian vault as it is: it reads your notes and settings and never changes the <code>.obsidian</code> folder.",
-        "shot1": "Notora in the dark theme: file tree, a note with a callout, checklist and table, and the outline panel",
-        "shot2": "Vault search results beside a note with its properties table",
-        "shot3": "Notora in the light theme with the property table and a callout",
+        "shot1_h": 'Live preview editor', "shot1_p": 'Syntax hides except on the line you are editing. Callouts, tables, task lists, math and code render inline.', "shot1_alt": "Notora's live preview editor with a file tree, a callout, a checklist and a table",
+        "shot2_h": 'Dataview queries', "shot2_p": 'Write a TABLE, LIST or TASK query in a code block and see the results in the note, updated as your notes change. No scripts are ever run.', "shot2_alt": 'A note with a Dataview TABLE query drawn as a results table',
+        "shot3_h": 'Bases', "shot3_p": 'Browse notes as a table or cards, filter the rows and edit properties in place.', "shot3_alt": 'A base shown as a table of notes with status, priority and due date',
+        "shot4_h": 'Boards and canvas', "shot4_p": 'Arrange notes, images and links on an infinite JSON Canvas, with groups and labelled arrows.', "shot4_alt": 'A canvas with two colour groups, linked cards and labelled arrows',
         "p_title": "Notora privacy policy", "t_title": "Notora terms of use",
         "nf_h": "Page not found", "nf_p": "This page does not exist. It may have moved.",
     },
@@ -59,9 +60,10 @@ T = {
         "n_why": "Что умеет", "n_links_h": "Ссылки",
         "n_obs_h": "Работает с хранилищами Obsidian",
         "n_obs_p": "Notora открывает готовое хранилище Obsidian как есть: читает ваши заметки и настройки и никогда не меняет папку <code>.obsidian</code>.",
-        "shot1": "Notora в тёмной теме: дерево файлов, заметка с выноской, списком задач и таблицей, панель структуры",
-        "shot2": "Результаты поиска по хранилищу рядом с заметкой и таблицей её свойств",
-        "shot3": "Notora в светлой теме: таблица свойств и выноска",
+        "shot1_h": 'Редактор с живым просмотром', "shot1_p": 'Разметка скрывается везде, кроме строки, которую вы правите. Выноски, таблицы, списки задач, формулы и код рисуются прямо в тексте.', "shot1_alt": 'Редактор Notora с живым просмотром: дерево файлов, выноска, список задач и таблица',
+        "shot2_h": 'Запросы Dataview', "shot2_p": 'Напишите запрос TABLE, LIST или TASK в блоке кода и увидите результат в самой заметке; он обновляется при изменении заметок. Скрипты не выполняются никогда.', "shot2_alt": 'Заметка с запросом Dataview TABLE, показанным как таблица результатов',
+        "shot3_h": 'Базы', "shot3_p": 'Просматривайте заметки таблицей или карточками, фильтруйте строки и правьте свойства на месте.', "shot3_alt": 'База в виде таблицы заметок со статусом, приоритетом и сроком',
+        "shot4_h": 'Доски и холст', "shot4_p": 'Расставляйте заметки, изображения и ссылки на бесконечном холсте JSON Canvas, с группами и подписанными стрелками.', "shot4_alt": 'Холст с двумя цветными группами, связанными карточками и подписанными стрелками',
         "p_title": "Политика конфиденциальности Notora", "t_title": "Условия использования Notora",
         "nf_h": "Страница не найдена", "nf_p": "Такой страницы нет. Возможно, она переехала.",
     },
@@ -82,9 +84,10 @@ T = {
         "n_why": "Що вміє", "n_links_h": "Посилання",
         "n_obs_h": "Працює зі сховищами Obsidian",
         "n_obs_p": "Notora відкриває готове сховище Obsidian як є: читає ваші нотатки та налаштування й ніколи не змінює теку <code>.obsidian</code>.",
-        "shot1": "Notora в темній темі: дерево файлів, нотатка з виноскою, списком завдань і таблицею, панель структури",
-        "shot2": "Результати пошуку по сховищу поруч із нотаткою та таблицею її властивостей",
-        "shot3": "Notora у світлій темі: таблиця властивостей і виноска",
+        "shot1_h": 'Редактор із живим переглядом', "shot1_p": 'Розмітка ховається скрізь, окрім рядка, який ви правите. Виноски, таблиці, списки завдань, формули та код малюються просто в тексті.', "shot1_alt": 'Редактор Notora з живим переглядом: дерево файлів, виноска, список завдань і таблиця',
+        "shot2_h": 'Запити Dataview', "shot2_p": 'Напишіть запит TABLE, LIST або TASK у блоці коду й побачите результат у самій нотатці; він оновлюється, коли змінюються нотатки. Скрипти не виконуються ніколи.', "shot2_alt": 'Нотатка із запитом Dataview TABLE, показаним як таблиця результатів',
+        "shot3_h": 'Бази', "shot3_p": 'Переглядайте нотатки таблицею або картками, фільтруйте рядки й правте властивості на місці.', "shot3_alt": 'База у вигляді таблиці нотаток зі статусом, пріоритетом і строком',
+        "shot4_h": 'Дошки та полотно', "shot4_p": 'Розставляйте нотатки, зображення й посилання на нескінченному полотні JSON Canvas, з групами та підписаними стрілками.', "shot4_alt": 'Полотно з двома кольоровими групами, пов’язаними картками та підписаними стрілками',
         "p_title": "Політика конфіденційності Notora", "t_title": "Умови використання Notora",
         "nf_h": "Сторінку не знайдено", "nf_p": "Такої сторінки немає. Можливо, її перенесли.",
     },
@@ -288,7 +291,7 @@ TERMS["en"] = f"""<div class="doc">
 <h1>Notora terms of use</h1>
 <p class="muted">Last updated: 4 December 2026.</p>
 <h2>The software</h2>
-<p>Notora is free, open-source software. Its source code and licence are in the <a href="{REPO_NOTORA}" rel="noopener">GitHub repository</a>, and you may use, copy and modify it under that licence.</p>
+<p>Notora is free, open-source software. Its source code is in the <a href="{REPO_NOTORA}" rel="noopener">GitHub repository</a>, and you may use, copy and modify it under the <a href="{REPO_NOTORA}/blob/main/LICENSE" rel="noopener">MIT licence</a>.</p>
 <h2>No warranty</h2>
 <p>Notora is provided &ldquo;as is&rdquo;, without warranty of any kind. The author is not liable for any loss or damage arising from its use, including loss of notes or other data. Keep backups of your vault, and check the sync result before deleting anything you cannot recreate.</p>
 <h2>Your content</h2>
@@ -306,7 +309,7 @@ TERMS["ru"] = f"""<div class="doc">
 <p class="muted">Обновлено: 4 декабря 2026.</p>
 <div class="notice">Это перевод. Обязательной считается <a href="/notora/terms/" hreflang="en">английская версия</a>; при расхождениях действует она.</div>
 <h2>Программа</h2>
-<p>Notora это бесплатная программа с открытым исходным кодом. Исходный код и лицензия находятся в <a href="{REPO_NOTORA}" rel="noopener">репозитории на GitHub</a>; вы можете использовать, копировать и изменять программу на условиях этой лицензии.</p>
+<p>Notora это бесплатная программа с открытым исходным кодом. Исходный код находится в <a href="{REPO_NOTORA}" rel="noopener">репозитории на GitHub</a>; вы можете использовать, копировать и изменять программу на условиях <a href="{REPO_NOTORA}/blob/main/LICENSE" rel="noopener">лицензии MIT</a>.</p>
 <h2>Без гарантий</h2>
 <p>Notora предоставляется «как есть», без каких-либо гарантий. Автор не отвечает за потери и ущерб, возникшие при использовании программы, включая потерю заметок и других данных. Делайте резервные копии хранилища и проверяйте результат синхронизации, прежде чем удалять то, что нельзя восстановить.</p>
 <h2>Ваше содержимое</h2>
@@ -324,7 +327,7 @@ TERMS["uk"] = f"""<div class="doc">
 <p class="muted">Оновлено: 4 грудня 2026.</p>
 <div class="notice">Це переклад. Обов’язковою вважається <a href="/notora/terms/" hreflang="en">англійська версія</a>; у разі розбіжностей діє вона.</div>
 <h2>Програма</h2>
-<p>Notora це безкоштовна програма з відкритим вихідним кодом. Вихідний код і ліцензія містяться в <a href="{REPO_NOTORA}" rel="noopener">репозиторії на GitHub</a>; ви можете використовувати, копіювати й змінювати програму на умовах цієї ліцензії.</p>
+<p>Notora це безкоштовна програма з відкритим вихідним кодом. Вихідний код міститься в <a href="{REPO_NOTORA}" rel="noopener">репозиторії на GitHub</a>; ви можете використовувати, копіювати й змінювати програму на умовах <a href="{REPO_NOTORA}/blob/main/LICENSE" rel="noopener">ліцензії MIT</a>.</p>
 <h2>Без гарантій</h2>
 <p>Notora надається «як є», без жодних гарантій. Автор не відповідає за втрати й шкоду, що виникли під час використання програми, зокрема втрату нотаток та інших даних. Робіть резервні копії сховища та перевіряйте результат синхронізації, перш ніж видаляти те, що не можна відновити.</p>
 <h2>Ваш вміст</h2>

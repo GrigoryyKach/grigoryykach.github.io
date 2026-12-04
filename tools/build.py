@@ -154,14 +154,12 @@ def build_notora(lang, manifest):
     i18n = manifest.get("i18n", {}).get(lang, {})
     tagline = i18n.get("tagline", manifest["tagline"])
     feats = i18n.get("features", manifest["features"])
-    shots = [("1.png", t["shot1"]), ("2.png", t["shot2"]), ("3.png", t["shot3"])]
     rows = ""
-    # pair the screenshots with the features they show: editor, search, properties
-    main_idx = [0, 2, 3]
-    for f, (img, alt) in zip([feats[i] for i in main_idx], shots):
-        rows += (f'<div class="feature"><div class="ftext"><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>'
-                 f'<img src="/notora/assets/{img}" width="1306" height="833" alt="{esc(alt)}" loading="lazy"></div>\n')
-    more = "".join(f'<div><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>' for f in (feats[1], *feats[4:6]))
+    for i in range(1, 5):
+        rows += (f'<div class="feature"><div class="ftext"><h3>{esc(t[f"shot{i}_h"])}</h3><p>{esc(t[f"shot{i}_p"])}</p></div>'
+                 f'<picture><source media="(prefers-color-scheme: light)" srcset="/notora/assets/{i}-light.png">'
+                 f'<img src="/notora/assets/{i}.png" width="1306" height="833" alt="{esc(t[f"shot{i}_alt"])}" loading="lazy"></picture></div>\n')
+    more = "".join(f'<div><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>' for f in feats[1:])
     body = f"""<p class="crumbs"><a href="{url(lang, '')}">{t['crumb_home']}</a> / Notora</p>
 <div class="hero"><img class="icon" src="/notora/assets/icon.png" width="96" height="96" alt="">
 <div><h1>Notora</h1><p class="lead" style="margin:0">{esc(tagline)}</p></div></div>
@@ -206,7 +204,7 @@ def main():
     # Notora assets
     dst = ROOT / "notora" / "assets"
     dst.mkdir(parents=True, exist_ok=True)
-    for n in ("1.png", "2.png", "3.png"):
+    for n in [f"{i}{s}.png" for i in range(1, 5) for s in ("", "-light")]:
         shutil.copyfile(src_assets / "screenshots" / n, dst / n)
     ic = Image.open(src_assets / "icon.png").convert("RGBA")
     ic.thumbnail((192, 192), Image.LANCZOS)

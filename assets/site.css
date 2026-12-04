@@ -98,6 +98,7 @@ p { margin: 0 0 14px; }
 .features { display: grid; gap: 28px; margin: 24px 0 0; }
 .feature { display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px; align-items: center; }
 .feature:nth-child(even) .ftext { order: 2; }
+.feature picture { display: block; }
 .feature img { border: 1px solid var(--line); border-radius: 10px; width: 100%; background: var(--card); }
 .feature h3 { margin-top: 0; font-size: 19px; }
 .feature p { color: var(--text-2); }
