@@ -40,7 +40,8 @@ NIMVORO_LINUX = "NIMVORO-linux-x64.AppImage"
 SITE_ACCENT = ("#4f6bff", "#3f5bf0")  # (dark, light)
 ICON_NAMES = ["search", "download", "code-xml", "external-link", "x", "chevron-right", "chevron-left", "monitor", "terminal",
               "heart", "sun", "moon", "languages", "arrow-right"]
-MARK_CELLS = [(17, 1.5, 13.5, 13.5, 5), (1.5, 1.5, 13.5, 13.5, 5), (1.5, 17.5, 13.5, 13.5, 5), (17, 17.5, 13.5, 13.5, 5)]
+from favicon import VARIANTS as _MARKS  # noqa: E402
+MARK_CELLS = _MARKS["B"]["cells"]  # one source for the header mark and favicon.svg; cell 0 is the accent one
 MAX_SHOT = 350 * 1024
 THEME_JS = ('<script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");'
             'if(t==="light"||t==="dark")d.dataset.theme=t}catch(e){}})(document.documentElement)</script>')

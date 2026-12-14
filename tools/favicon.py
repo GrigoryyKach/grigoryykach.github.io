@@ -24,8 +24,8 @@ VARIANTS = {
     # A: four flat squares, accent top-right, no background.
     "A": {"tile": None, "inkset": INK, "cells": [(17.5, 2.5, 12, 12, 3.5), (2.5, 2.5, 12, 12, 3.5), (2.5, 17.5, 12, 12, 3.5), (17.5, 17.5, 12, 12, 3.5)],
           "accent_on_tile": False},
-    # B: larger, rounder squares that nearly touch, accent bottom-left.
-    "B": {"tile": None, "inkset": INK, "cells": [(1.5, 17.5, 13.5, 13.5, 5), (1.5, 1.5, 13.5, 13.5, 5), (17, 1.5, 13.5, 13.5, 5), (17, 17.5, 13.5, 13.5, 5)],
+    # B (the site mark, also drawn in the header by build.py from these cells): larger, rounder squares, accent top-left.
+    "B": {"tile": None, "inkset": INK, "cells": [(1.5, 1.5, 13.5, 13.5, 5), (17, 1.5, 13.5, 13.5, 5), (1.5, 17.5, 13.5, 13.5, 5), (17, 17.5, 13.5, 13.5, 5)],
           "accent_on_tile": False},
     # C: a graphite tile with four light squares, accent top-left. Reads on any tab colour.
     "C": {"tile": (0, 0, 32, 32, 8), "inkset": TILE_INK, "cells": [(6, 6, 9, 9, 2.5), (17, 6, 9, 9, 2.5), (6, 17, 9, 9, 2.5), (17, 17, 9, 9, 2.5)],
