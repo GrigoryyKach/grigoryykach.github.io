@@ -35,7 +35,7 @@ CHRONEX_RAW = "https://raw.githubusercontent.com/GrigoryyKach/chronex-app/main/"
 # NIMVORO's Windows installer carries the version in its name until a release ships the stable copy
 # (nimvoro release.yml uploads NIMVORO-win-x64-installer.exe). Set this to that name after the next launcher release
 # and the button links straight to releases/latest/download/<name>.
-NIMVORO_WIN_STABLE = None
+NIMVORO_WIN_STABLE = "NIMVORO-win-x64-installer.exe"
 NIMVORO_LINUX = "NIMVORO-linux-x64.AppImage"
 SITE_ACCENT = ("#4f6bff", "#3f5bf0")  # (dark, light)
 ICON_NAMES = ["search", "download", "code-xml", "external-link", "x", "chevron-right", "chevron-left", "monitor", "terminal",
@@ -238,13 +238,14 @@ def tags_for(app):
     return tags
 
 
-def process_assets(app):
+def process_assets(app, icon=True):
     out = ROOT / app["id"] / "assets"
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
-    icon = Image.open(__import__("io").BytesIO(read_bytes(app["base"], app["icon_src"]))).convert("RGBA")
-    make_icons(icon, out)
+    if icon:
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir(parents=True)
+        icon_im = Image.open(__import__("io").BytesIO(read_bytes(app["base"], app["icon_src"]))).convert("RGBA")
+        make_icons(icon_im, out)
     shots = []
     for i, (dark, light) in enumerate(app["shots_src"], 1):
         item = {"n": i}
@@ -291,6 +292,11 @@ def nimvoro_app(args, process=True):
             shutil.rmtree(out)
         out.mkdir(parents=True)
         make_icons(Image.open(args.launcher_icon).convert("RGBA"), out)
+        shots_dir = Path(args.launcher_shots)
+        rels = sorted(f.name for f in shots_dir.glob("dark-*.png")) if shots_dir.is_dir() else []
+        app["base"] = str(shots_dir)
+        app["shots_src"] = group_shots(app["base"], rels)
+        process_assets(app, icon=False)
     return app
 
 
@@ -572,6 +578,7 @@ def main():
     ap.add_argument("--apps-root", default=r"E:\OwnLauncher\projects")
     ap.add_argument("--catalog", default=r"E:\OwnLauncher\nimvoro\catalog.json")
     ap.add_argument("--launcher-icon", default=r"E:\OwnLauncher\nimvoro\src-tauri\icons\128x128@2x.png")
+    ap.add_argument("--launcher-shots", default=r"E:\OwnLauncher\nimvoro\docs\screenshots")
     ap.add_argument("--chronex-manifest", default=r"E:\OwnLauncher\projects\Chronex\desktop\public-repo\nimvoro.json")
     args = ap.parse_args()
 
