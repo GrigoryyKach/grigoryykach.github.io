@@ -33,7 +33,7 @@ LUCIDE = Path(__file__).parent / "lucide"
 FOLDERS = {"fps-overlay": "FPS_counter"}
 CHRONEX_RAW = "https://raw.githubusercontent.com/GrigoryyKach/chronex-app/main/"
 # NIMVORO's Windows installer carries the version in its name until a release ships the stable copy
-# (nimvoro release.yml uploads NIMVORO-win-x64-setup.exe). Set this to that name after the next launcher release
+# (nimvoro release.yml uploads NIMVORO-win-x64-installer.exe). Set this to that name after the next launcher release
 # and the button links straight to releases/latest/download/<name>.
 NIMVORO_WIN_STABLE = None
 NIMVORO_LINUX = "NIMVORO-linux-x64.AppImage"

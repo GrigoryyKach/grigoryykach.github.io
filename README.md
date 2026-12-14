@@ -16,7 +16,7 @@ Static HTML and CSS plus a small self-hosted script for search, theme and the do
 
 ## Download button
 
-Release assets have no version in their names, so `https://github.com/<repo>/releases/latest/download/<asset>` always points at the newest release and the site never needs a rebuild after a release. `assets/site.js` picks Windows or Linux from the browser; without JavaScript both links are shown. NIMVORO's Windows installer still carries the version in its name, so its button opens `releases/latest`; after the first launcher release that ships `NIMVORO-win-x64-setup.exe`, set `NIMVORO_WIN_STABLE = "NIMVORO-win-x64-setup.exe"` in `tools/build.py` and rebuild.
+Release assets have no version in their names, so `https://github.com/<repo>/releases/latest/download/<asset>` always points at the newest release and the site never needs a rebuild after a release. `assets/site.js` picks Windows or Linux from the browser; without JavaScript both links are shown. NIMVORO's Windows installer still carries the version in its name, so its button opens `releases/latest`; after the first launcher release that ships `NIMVORO-win-x64-installer.exe`, set `NIMVORO_WIN_STABLE = "NIMVORO-win-x64-installer.exe"` in `tools/build.py` and rebuild.
 
 ## Regenerate the pages
 
