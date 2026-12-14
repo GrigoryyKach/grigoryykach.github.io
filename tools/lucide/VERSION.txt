@@ -1,0 +1,1 @@
+lucide-static 1.88.0 (ISC). Icons copied unchanged from icons/*.svg.
