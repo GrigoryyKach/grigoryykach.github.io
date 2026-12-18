@@ -50,6 +50,7 @@ APP_TAGS = {
     "remindo": ["productivity", "time", "keyboard", "tray"],
     "notora": ["productivity", "notes", "files"],
     "wipely": ["utilities", "system", "files"],
+    "copyra": ["productivity", "keyboard", "tray"],
     "formora": ["media", "files", "tray"],
     "nimvoro": ["utilities", "system"],
 }
