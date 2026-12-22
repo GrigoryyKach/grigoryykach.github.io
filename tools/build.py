@@ -24,7 +24,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 from colors import accent_vars  # noqa: E402
-from content import LANGS, T, PRIVACY, TERMS, SITE, DONATE, LAUNCHER_REPO, esc, ISSUES_NOTORA, REPO_NOTORA  # noqa: E402
+from content import LANGS, T, PRIVACY, TERMS, SITE, DONATE, LAUNCHER_REPO, esc, ISSUES_NOTORA, REPO_NOTORA, EXTRA_FEATURES  # noqa: E402
 from strings import S, NIMVORO  # noqa: E402
 from tags import TAGS, APP_TAGS, CATEGORY_TAG, AUTO_TAGS  # noqa: E402
 
@@ -218,6 +218,8 @@ def load_apps(args, process=True):
             "req_mac": {l: as_list((m.get("i18n", {}).get(l, {}).get("macos") or {}).get("requirements", mac.get("requirements"))) for l in LANGS},
             "tags": [],
         }
+        for l, extra in EXTRA_FEATURES.get(cid, {}).items():
+            app["features"][l] = app["features"][l][:2] + [extra] + app["features"][l][2:]
         app["only_windows"] = app["linux_asset"] is None and app["mac_asset"] is None
         app["win_url"] = f"https://github.com/{repo}/releases/latest/download/{app['win_asset']}"
         app["linux_url"] = f"https://github.com/{repo}/releases/latest/download/{app['linux_asset']}" if app["linux_asset"] else None
