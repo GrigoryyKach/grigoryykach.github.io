@@ -37,9 +37,10 @@ CHRONEX_RAW = "https://raw.githubusercontent.com/GrigoryyKach/chronex-app/main/"
 # and the button links straight to releases/latest/download/<name>.
 NIMVORO_WIN_STABLE = "NIMVORO-win-x64-installer.exe"
 NIMVORO_LINUX = "NIMVORO-linux-x64.AppImage"
+NIMVORO_MAC = "NIMVORO-macos-arm64.dmg"
 SITE_ACCENT = ("#4f6bff", "#3f5bf0")  # (dark, light)
 ICON_NAMES = ["search", "download", "code-xml", "external-link", "x", "chevron-right", "chevron-left", "monitor", "terminal",
-              "heart", "sun", "moon", "languages", "arrow-right"]
+              "heart", "sun", "moon", "languages", "arrow-right", "laptop"]
 from favicon import VARIANTS as _MARKS  # noqa: E402
 MARK_CELLS = _MARKS["B"]["cells"]  # one source for the header mark and favicon.svg; cell 0 is the accent one
 MAX_SHOT = 350 * 1024
@@ -165,7 +166,7 @@ def group_shots(base, rels):
 
 # ---------------------------------------------------------------- data
 
-def load_manifest(cid, apps_root, chronex_manifest):
+def load_manifest(cid, repo, apps_root, chronex_manifest):
     """Returns (manifest dict, base) where base is a folder or a raw URL that its relative paths resolve against."""
     if cid == "chronex":
         p = Path(chronex_manifest)
@@ -175,6 +176,9 @@ def load_manifest(cid, apps_root, chronex_manifest):
         return json.loads(data.decode("utf-8")), CHRONEX_RAW
     folder = FOLDERS.get(cid, cid.replace("-", "_"))
     p = Path(apps_root) / folder / "nimvoro.json"
+    if not p.exists():  # no local checkout: read the app's main branch, as for Chronex
+        base = f"https://raw.githubusercontent.com/{repo}/main/"
+        return json.loads(read_bytes(base, "nimvoro.json")), base
     return json.loads(p.read_text(encoding="utf-8")), str(p.parent)
 
 
@@ -197,9 +201,10 @@ def load_apps(args, process=True):
     apps = []
     for row in catalog:
         cid, repo = row["id"], row["repo"]
-        m, base = load_manifest(cid, args.apps_root, args.chronex_manifest)
+        m, base = load_manifest(cid, repo, args.apps_root, args.chronex_manifest)
         plats = m.get("platforms", ["windows"])
         lin = m.get("linux") or {}
+        mac = m.get("macos") or {}
         app = {
             "id": cid, "repo": repo, "name": m["name"], "manifest": m, "base": base,
             "category": m.get("category", ""), "accent": m.get("accent") or list(SITE_ACCENT),
@@ -209,11 +214,14 @@ def load_apps(args, process=True):
             "features": {l: loc(m, l, "features", []) for l in LANGS},
             "req_win": {l: as_list(loc(m, l, "requirements")) for l in LANGS},
             "req_linux": {l: as_list((m.get("i18n", {}).get(l, {}).get("linux") or {}).get("requirements", lin.get("requirements"))) for l in LANGS},
+            "mac_asset": mac.get("asset") if "macos" in plats else None,
+            "req_mac": {l: as_list((m.get("i18n", {}).get(l, {}).get("macos") or {}).get("requirements", mac.get("requirements"))) for l in LANGS},
             "tags": [],
         }
-        app["only_windows"] = app["linux_asset"] is None
+        app["only_windows"] = app["linux_asset"] is None and app["mac_asset"] is None
         app["win_url"] = f"https://github.com/{repo}/releases/latest/download/{app['win_asset']}"
         app["linux_url"] = f"https://github.com/{repo}/releases/latest/download/{app['linux_asset']}" if app["linux_asset"] else None
+        app["mac_url"] = f"https://github.com/{repo}/releases/latest/download/{app['mac_asset']}" if app["mac_asset"] else None
         app["win_ext"], app["linux_ext"] = ext_of(app["win_asset"]), ext_of(app["linux_asset"] or "")
         app["tags"] = tags_for(app)
         app["shots_src"] = group_shots(base, m.get("screenshots", []))
@@ -225,7 +233,7 @@ def load_apps(args, process=True):
 
 
 def ext_of(name):
-    for e in (".tar.gz", ".AppImage", ".zip", ".exe"):
+    for e in (".tar.gz", ".AppImage", ".dmg", ".zip", ".exe"):
         if name.endswith(e):
             return e
     return ""
@@ -235,6 +243,8 @@ def tags_for(app):
     tags = list(APP_TAGS.get(app["id"], []))
     if "linux" in app["platforms"] and "linux" not in tags:
         tags.append("linux")
+    if "macos" in app["platforms"]:
+        tags.append("macos")
     return tags
 
 
@@ -274,17 +284,19 @@ def make_icons(icon, out):
 def nimvoro_app(args, process=True):
     app = {
         "id": "nimvoro", "repo": LAUNCHER_REPO, "name": "NIMVORO", "category": "Utilities", "accent": list(SITE_ACCENT),
-        "platforms": ["windows", "linux"], "tags": [], "shots": [], "special": True,
+        "platforms": ["windows", "linux", "macos"], "tags": [], "shots": [], "special": True,
         "tagline": {l: NIMVORO[l]["tagline"] for l in LANGS}, "description": {l: NIMVORO[l]["description"] for l in LANGS},
         "features": {l: NIMVORO[l]["features"] for l in LANGS},
         "req_win": {l: NIMVORO[l]["requirements_win"] for l in LANGS}, "req_linux": {l: NIMVORO[l]["requirements_linux"] for l in LANGS},
-        "only_windows": False, "linux_asset": NIMVORO_LINUX, "win_asset": NIMVORO_WIN_STABLE or "",
+        "req_mac": {l: NIMVORO[l]["requirements_mac"] for l in LANGS},
+        "only_windows": False, "mac_asset": NIMVORO_MAC, "linux_asset": NIMVORO_LINUX, "win_asset": NIMVORO_WIN_STABLE or "",
         "win_ext": ".exe" if NIMVORO_WIN_STABLE else "", "linux_ext": ".AppImage",
     }
     repo = LAUNCHER_REPO
     app["win_url"] = (f"https://github.com/{repo}/releases/latest/download/{NIMVORO_WIN_STABLE}" if NIMVORO_WIN_STABLE
                       else f"https://github.com/{repo}/releases/latest")
     app["linux_url"] = f"https://github.com/{repo}/releases/latest/download/{NIMVORO_LINUX}"
+    app["mac_url"] = f"https://github.com/{repo}/releases/latest/download/{NIMVORO_MAC}"
     app["tags"] = tags_for(app)
     if process:
         out = ROOT / "nimvoro" / "assets"
@@ -393,6 +405,8 @@ def plats(t, app):
     p = f'<span class="plat">{ic("monitor")}{t["plat_win"]}</span>'
     if app["linux_asset"]:
         p += f'<span class="plat">{ic("terminal")}{t["plat_linux"]}</span>'
+    if app["mac_asset"]:
+        p += f'<span class="plat">{ic("laptop")}{t["plat_mac"]}</span>'
     return f'<span class="plats" aria-label="{t["plat_label"]}">{p}</span>'
 
 
@@ -417,15 +431,22 @@ def dl_block(lang, a, t, cls=""):
     if a["linux_url"]:
         lin = (f'<a class="dl-b dl-linux" href="{a["linux_url"]}" rel="noopener">{ic("download")}'
                f'<span class="l-main">{t["dl_linux"]} ({a["linux_ext"]})</span><span class="l-also">{t["also_linux"]}</span></a>')
-        both = t["dl_both"]
+        both = t["dl_all"] if a["mac_url"] else t["dl_both"]
+    elif a["mac_url"]:
+        lin, both = "", t["dl_win_mac"]
     else:
         lin = f'<span class="dl-b dl-nolinux" aria-disabled="true"><span class="l-main">{t["win_only"]}</span></span>'
         both = t["win_only"]
+    mac = note = ""
+    if a["mac_url"]:
+        mac = (f'<a class="dl-b dl-mac" href="{a["mac_url"]}" rel="noopener">{ic("download")}'
+               f'<span class="l-main">{t["dl_mac"]} ({ext_of(a["mac_asset"])})</span><span class="l-also">{t["also_mac"]}</span></a>')
+        note = f'<p class="note-mac">{t["note_nimvoro_mac"] if a.get("special") else t["note_mac"]}</p>'
     tip_win = t["tip_nimvoro_win"] if a.get("special") and not NIMVORO_WIN_STABLE else t["tip_win"]
     tips = f'<p class="tip-win">{tip_win}</p>'
     if a["linux_url"]:
         tips += f'<p class="tip-linux">{t["tip_appimage"] if a["linux_ext"] == ".AppImage" else t["tip_linux"]}</p>'
-    return (f'<div class="dl {cls}" data-os="other"><p class="dl-both">{both}</p><div class="dl-row">{win}{lin}</div>'
+    return (f'<div class="dl {cls}" data-os="other"><p class="dl-both">{both}</p><div class="dl-row">{win}{lin}{mac}</div>{note}'
             f'<p class="dl-meta">{t["dl_meta"]} &middot; <a href="https://github.com/{a["repo"]}/releases" rel="noopener">{t["all_releases"]}</a></p>'
             f'<details class="tips"><summary>{t["tips"]}</summary>{tips}</details></div>')
 
@@ -520,6 +541,10 @@ def build_app(lang, a, apps, t):
         ll = "".join(f"<li>{esc(x)}</li>" for x in a["req_linux"][lang])
     else:
         ll = f'<li class="muted">{t["req_linux_none"]}</li>'
+    req_cls, req_mac = "req", ""
+    if a["mac_asset"]:
+        ml = "".join(f"<li>{esc(x)}</li>" for x in a["req_mac"][lang])
+        req_cls, req_mac = "req three", f'<div><h3>{ic("laptop")}{t["req_mac"]}</h3><ul>{ml}</ul></div>'
     extra = ""
     if a["id"] == "notora":
         extra = (f'<section class="sec" aria-labelledby="h-obs"><h2 id="h-obs">{t["n_obs_h"]}</h2><p>{t["n_obs_p"]}</p></section>'
@@ -549,7 +574,7 @@ def build_app(lang, a, apps, t):
 <section class="sec" aria-labelledby="h-feat"><h2 id="h-feat">{t['feat_h']}</h2><ul class="feats">{feats}</ul></section>
 <section class="sec prose" aria-labelledby="h-about"><h2 id="h-about">{t['about_h']}</h2>{paras}</section>
 <section class="sec" aria-labelledby="h-req"><h2 id="h-req">{t['req_h']}</h2>
-<div class="req"><div><h3>{ic('monitor')}{t['req_win']}</h3><ul>{wl}</ul></div><div><h3>{ic('terminal')}{t['req_linux']}</h3><ul>{ll}</ul></div></div></section>
+<div class="{req_cls}"><div><h3>{ic('monitor')}{t['req_win']}</h3><ul>{wl}</ul></div><div><h3>{ic('terminal')}{t['req_linux']}</h3><ul>{ll}</ul></div>{req_mac}</div></section>
 {extra}{via}
 <section class="sec" aria-labelledby="h-more"><h2 id="h-more">{t['more_h']}</h2><ul class="grid">{more}</ul></section>
 </div>"""

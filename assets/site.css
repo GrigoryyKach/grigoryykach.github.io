@@ -184,6 +184,12 @@ p { margin: 0 0 14px; text-wrap: pretty; }
 .dl[data-os="linux"] .dl-nolinux { display: flex; background: var(--raised); color: var(--muted); border-color: var(--line); cursor: not-allowed; }
 .dl[data-os="linux"] .dl-nolinux .l-main { display: inline; }
 .dl[data-os="win"] .tip-linux, .dl[data-os="linux"] .tip-win { display: none; }
+/* macOS: same rules as above for the pairs that involve a Mac build */
+.dl[data-os="mac"] .dl-both, .dl[data-os="mac"] .tip-win, .dl[data-os="mac"] .tip-linux, .dl[data-os="win"] .note-mac, .dl[data-os="linux"] .note-mac { display: none; }
+.dl[data-os="win"] .dl-mac, .dl[data-os="linux"] .dl-mac, .dl[data-os="mac"] .dl-win, .dl[data-os="mac"] .dl-linux { justify-content: flex-start; min-height: 32px; padding: 0; background: none; color: var(--a-text); font-weight: 400; font-size: var(--fs-md); text-decoration: underline; text-underline-offset: 3px; filter: none; }
+.dl[data-os="win"] .dl-mac .ic, .dl[data-os="linux"] .dl-mac .ic, .dl[data-os="mac"] .dl-win .ic, .dl[data-os="mac"] .dl-linux .ic, .dl[data-os="win"] .dl-mac .l-main, .dl[data-os="linux"] .dl-mac .l-main, .dl[data-os="mac"] .dl-win .l-main, .dl[data-os="mac"] .dl-linux .l-main { display: none; }
+.dl[data-os="win"] .dl-mac .l-also, .dl[data-os="linux"] .dl-mac .l-also, .dl[data-os="mac"] .dl-win .l-also, .dl[data-os="mac"] .dl-linux .l-also { display: inline; }
+.note-mac { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--text-2); }
 .dl-meta { margin: 14px 0 0; font-size: var(--fs-sm); color: var(--muted); }
 .dl-meta a { color: var(--text-2); }
 .tips { margin-top: 10px; font-size: var(--fs-md); color: var(--text-2); }
@@ -243,6 +249,7 @@ body:has(dialog.lb[open]) { overflow: hidden; }
 .prose p { max-width: 68ch; color: var(--text-2); }
 .req { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 @media (min-width: 720px) { .req { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .req.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .req > div { padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); }
 .req h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
 .req ul, .links { margin: 0; padding: 0; list-style: none; }

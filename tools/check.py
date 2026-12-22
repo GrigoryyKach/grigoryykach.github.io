@@ -159,7 +159,7 @@ def check_apps(args):
             errors.append(f"{a['id']}: category {a['category']!r} has no tag in CATEGORY_TAG")
         elif mt[0] != cat:
             errors.append(f"{a['id']}: the first tag must be the category tag {cat!r}, got {mt[0]!r}")
-        for key in ("win_asset", "linux_asset"):
+        for key in ("win_asset", "linux_asset", "mac_asset"):
             name = a.get(key)
             if name and re.search(r"\d+\.\d+", name):
                 errors.append(f"{a['id']}: release asset {name!r} has a version number; releases/latest/download/<asset> needs a stable name")
@@ -175,6 +175,8 @@ def check_apps(args):
             p = ROOT / rel if lang == "en" else ROOT / lang / rel
             if not p.exists():
                 errors.append(f"{a['id']}: no {lang} page")
+            elif (a["mac_url"] or "") not in (html := p.read_text(encoding="utf-8")) or ("dl-mac" in html) != bool(a["mac_url"]):
+                errors.append(f"{a['id']}: {lang} page does not match the manifest's macOS build, run tools/build.py")
     sm = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
     for a in apps + [{"id": "nimvoro"}]:
         if f"/{a['id']}/</loc>" not in sm:

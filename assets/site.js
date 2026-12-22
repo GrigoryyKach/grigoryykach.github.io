@@ -27,13 +27,13 @@
   if (!/Android|iPhone|iPad|iPod|CrOS/i.test(ua + " " + pl)) {
     if (/^Windows/i.test(pl) || (!pl && /Windows/.test(ua))) os = "win";
     else if (/^Linux/i.test(pl) || (!pl && /Linux/.test(ua))) os = "linux";
+    else if (/^mac/i.test(pl) || (!pl && /Macintosh/.test(ua) && !(navigator.maxTouchPoints > 1))) os = "mac";
   }
   document.querySelectorAll(".dl").forEach(function (el) {
-    el.dataset.os = os;
-    if (os === "linux") {
-      var row = el.querySelector(".dl-row"), x = row && row.querySelector(".dl-linux, .dl-nolinux");
-      if (x) row.insertBefore(x, row.firstChild);
-    }
+    var row = el.querySelector(".dl-row");
+    el.dataset.os = os === "mac" && !el.querySelector(".dl-mac") ? "other" : os;
+    var x = row && (os === "linux" ? row.querySelector(".dl-linux, .dl-nolinux") : os === "mac" && row.querySelector(".dl-mac"));
+    if (x) row.insertBefore(x, row.firstChild);
   });
 
   document.addEventListener("click", function (e) {

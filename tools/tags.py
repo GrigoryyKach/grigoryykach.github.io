@@ -1,8 +1,8 @@
 """Tags of the site: one shared vocabulary with translations, and 2-4 tags per app.
 
 The first tag of an app is its category from nimvoro.json (CATEGORY_TAG maps the English category to a tag).
-The "linux" tag is added automatically to every app whose manifest lists the linux platform, so it is not
-listed by hand. check.py fails when an app of the catalog has no tags, uses a tag outside TAGS, or a tag
+The "linux" and "macos" tags are added automatically to every app whose manifest lists that platform, so they
+are not listed by hand. check.py fails when an app of the catalog has no tags, uses a tag outside TAGS, or a tag
 has no en/ru/uk label. When you add an app, add a line to APP_TAGS (and a tag to TAGS if none fits).
 """
 
@@ -24,9 +24,10 @@ TAGS = {
     "web": {"en": "Web", "ru": "Веб", "uk": "Веб"},
     "hardware": {"en": "Hardware", "ru": "Железо", "uk": "Залізо"},
     "linux": {"en": "Linux", "ru": "Linux", "uk": "Linux"},  # automatic, see above
+    "macos": {"en": "macOS", "ru": "macOS", "uk": "macOS"},  # automatic too
 }
 
-AUTO_TAGS = {"linux"}
+AUTO_TAGS = {"linux", "macos"}
 
 CATEGORY_TAG = {
     "Productivity": "productivity", "Media": "media", "Games": "games", "Finance": "finance",
