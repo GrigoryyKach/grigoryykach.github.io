@@ -10,6 +10,7 @@ Static HTML and CSS plus a small self-hosted script for search, theme and the do
 |---|---|
 | `/` | Home: search by name and tag, tag filters, app grid, NIMVORO, support |
 | `/<id>/` | One page per app of `catalog.json` and `/nimvoro/`: download button, screenshots, features, requirements |
+| `/chronex/` | Chronex Launcher's own site (all three languages, its own sitemap), built in its repository |
 | `/notora/privacy/`, `/notora/terms/` | Notora privacy policy and terms (URLs are used by Google's OAuth consent screen) |
 | `/ru/...`, `/uk/...` | The same pages in Russian and Ukrainian (English is the binding version) |
 | `/404.html` | Not found, with a search box that opens the home page search |
@@ -28,9 +29,19 @@ python tools/build.py
 python tools/check.py
 ```
 
-`tools/build.py` reads `nimvoro/catalog.json` and every app's `nimvoro.json` from the sibling checkouts (an app without one is read from its `main` branch on GitHub) (`--apps-root`, `--catalog`, `--launcher-icon`, `--chronex-manifest` override the paths), converts screenshots to WebP, and writes all pages. Chronex has no manifest in its checkout: the build uses `--chronex-manifest` and, if that file is missing, fetches the manifest and its assets from `GrigoryyKach/chronex-app` (build time only). Tags are in `tools/tags.py`, texts in `tools/strings.py` and `tools/content.py`, the mark and favicons come from `tools/favicon.py`, interface icons are Lucide (ISC) in `tools/lucide/`.
+`tools/build.py` reads `nimvoro/catalog.json` and every app's `nimvoro.json` from the sibling checkouts (an app without one is read from its `main` branch on GitHub) (`--apps-root`, `--catalog`, `--launcher-icon` override the paths), converts screenshots to WebP, and writes all pages. Tags are in `tools/tags.py`, texts in `tools/strings.py` and `tools/content.py`, the mark and favicons come from `tools/favicon.py`, interface icons are Lucide (ISC) in `tools/lucide/`.
 
 `tools/check.py` fails on: broken links or anchors, an `<img>` without alt, width or height, external loads or links outside GitHub and donatello, a page over 300 KB, a screenshot over 350 KB, an app without 2-4 known tags with en/ru/uk labels, a first tag that is not the category, a release asset name with a version number, text or button colours under 4.5:1.
+
+## Chronex Launcher
+
+`chronex/` is not written by `build.py`: it is the launcher's own site. To update it, run one command (needs Node and `npm ci` done in the launcher's checkout, `../chronex_launcher` unless a path is given):
+
+```
+python tools/chronex.py [launcher checkout]
+```
+
+It builds the site and replaces everything in `chronex/`, so files that are gone there are gone here too. In the catalog the launcher is `chronex-launcher`; `build.py` gives it a card that leads to `/chronex/`, and writes redirect pages at `/ru/chronex/` and `/uk/chronex/`, the old addresses.
 
 ## Preview locally
 

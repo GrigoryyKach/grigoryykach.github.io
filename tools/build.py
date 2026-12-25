@@ -24,14 +24,13 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 from colors import accent_vars  # noqa: E402
-from content import LANGS, T, PRIVACY, TERMS, SITE, DONATE, LAUNCHER_REPO, esc, ISSUES_NOTORA, REPO_NOTORA, EXTRA_FEATURES  # noqa: E402
+from content import LANGS, T, PRIVACY, TERMS, SITE, DONATE, LAUNCHER_REPO, esc, ISSUES_NOTORA, REPO_NOTORA  # noqa: E402
 from strings import S, NIMVORO  # noqa: E402
 from tags import TAGS, APP_TAGS, CATEGORY_TAG, AUTO_TAGS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LUCIDE = Path(__file__).parent / "lucide"
 FOLDERS = {"fps-overlay": "FPS_counter"}
-CHRONEX_RAW = "https://raw.githubusercontent.com/GrigoryyKach/chronex-app/main/"
 # NIMVORO's Windows installer carries the version in its name until a release ships the stable copy
 # (nimvoro release.yml uploads NIMVORO-win-x64-installer.exe). Set this to that name after the next launcher release
 # and the button links straight to releases/latest/download/<name>.
@@ -39,7 +38,7 @@ NIMVORO_WIN_STABLE = "NIMVORO-win-x64-installer.exe"
 NIMVORO_LINUX = "NIMVORO-linux-x64.AppImage"
 NIMVORO_MAC = "NIMVORO-macos-arm64.dmg"
 SITE_ACCENT = ("#4f6bff", "#3f5bf0")  # (dark, light)
-ICON_NAMES = ["search", "download", "code-xml", "external-link", "x", "chevron-right", "chevron-left", "monitor", "terminal",
+ICON_NAMES = ["search", "download", "code-xml", "external-link", "x", "chevron-right", "chevron-left", "monitor", "terminal", "smartphone",
               "heart", "sun", "moon", "languages", "arrow-right", "laptop"]
 from favicon import VARIANTS as _MARKS  # noqa: E402
 MARK_CELLS = _MARKS["B"]["cells"]  # one source for the header mark and favicon.svg; cell 0 is the accent one
@@ -166,17 +165,11 @@ def group_shots(base, rels):
 
 # ---------------------------------------------------------------- data
 
-def load_manifest(cid, repo, apps_root, chronex_manifest):
+def load_manifest(cid, repo, apps_root):
     """Returns (manifest dict, base) where base is a folder or a raw URL that its relative paths resolve against."""
-    if cid == "chronex":
-        p = Path(chronex_manifest)
-        if p.exists():
-            return json.loads(p.read_text(encoding="utf-8")), str(p.parent)
-        data = urllib.request.urlopen(urllib.request.Request(CHRONEX_RAW + "nimvoro.json", headers={"User-Agent": "site-build"}), timeout=30).read()
-        return json.loads(data.decode("utf-8")), CHRONEX_RAW
     folder = FOLDERS.get(cid, cid.replace("-", "_"))
     p = Path(apps_root) / folder / "nimvoro.json"
-    if not p.exists():  # no local checkout: read the app's main branch, as for Chronex
+    if not p.exists():  # no local checkout: read the app's main branch
         base = f"https://raw.githubusercontent.com/{repo}/main/"
         return json.loads(read_bytes(base, "nimvoro.json")), base
     return json.loads(p.read_text(encoding="utf-8")), str(p.parent)
@@ -196,12 +189,16 @@ def as_list(v):
     return v if isinstance(v, list) else [v]
 
 
+# Chronex Launcher has a site of its own at /chronex/ (tools/chronex.py copies it here): a card, no page made by this script.
+LAUNCHER_SITE = {l: "/chronex/" + ("" if l == "en" else l + "/") for l in LANGS}
+
+
 def load_apps(args, process=True):
     catalog = json.loads(Path(args.catalog).read_text(encoding="utf-8"))
     apps = []
     for row in catalog:
         cid, repo = row["id"], row["repo"]
-        m, base = load_manifest(cid, repo, args.apps_root, args.chronex_manifest)
+        m, base = load_manifest(cid, repo, args.apps_root)
         plats = m.get("platforms", ["windows"])
         lin = m.get("linux") or {}
         mac = m.get("macos") or {}
@@ -218,8 +215,6 @@ def load_apps(args, process=True):
             "req_mac": {l: as_list((m.get("i18n", {}).get(l, {}).get("macos") or {}).get("requirements", mac.get("requirements"))) for l in LANGS},
             "tags": [],
         }
-        for l, extra in EXTRA_FEATURES.get(cid, {}).items():
-            app["features"][l] = app["features"][l][:2] + [extra] + app["features"][l][2:]
         app["only_windows"] = app["linux_asset"] is None and app["mac_asset"] is None
         app["win_url"] = f"https://github.com/{repo}/releases/latest/download/{app['win_asset']}"
         app["linux_url"] = f"https://github.com/{repo}/releases/latest/download/{app['linux_asset']}" if app["linux_asset"] else None
@@ -228,6 +223,9 @@ def load_apps(args, process=True):
         app["tags"] = tags_for(app)
         app["shots_src"] = group_shots(base, m.get("screenshots", []))
         app["icon_src"] = m.get("icon", "assets/icon.png")
+        if cid == "chronex-launcher":
+            # the phone app is not in the manifest: NIMVORO does not install it
+            app.update(external=True, android=True, href=LAUNCHER_SITE, shots_src=[])
         if process:
             process_assets(app)
         apps.append(app)
@@ -409,6 +407,8 @@ def plats(t, app):
         p += f'<span class="plat">{ic("terminal")}{t["plat_linux"]}</span>'
     if app["mac_asset"]:
         p += f'<span class="plat">{ic("laptop")}{t["plat_mac"]}</span>'
+    if app.get("android"):
+        p += f'<span class="plat">{ic("smartphone")}Android</span>'
     return f'<span class="plats" aria-label="{t["plat_label"]}">{p}</span>'
 
 
@@ -420,7 +420,7 @@ def card(lang, a, t, search=True):
         data = f' data-tags="{" ".join(a["tags"])}" data-s="{esc(norm(" ".join(hay)))}"'
     return (f'<li class="cell"{data}><article class="card" style="{accent_style(a)}">'
             f'<span class="plate"><img src="/{a["id"]}/assets/icon-96.png" width="48" height="48" alt="" loading="lazy"></span>'
-            f'<div class="ct"><h3><a class="stretch" href="{url(lang, a["id"] + "/")}">{esc(a["name"])}</a></h3>'
+            f'<div class="ct"><h3><a class="stretch" href="{a["href"][lang] if "href" in a else url(lang, a["id"] + "/")}">{esc(a["name"])}</a></h3>'
             f'<p>{esc(a["tagline"][lang])}</p></div>'
             f'<div class="meta"><span class="tgs">{tags}</span>{plats(t, a)}</div></article></li>')
 
@@ -600,13 +600,17 @@ def build_404(t):
     write(ROOT / "404.html", layout("en", "", t["nf_h"], t["nf_h"], body, "nf", alts=False))
 
 
+def redirect(lang, to):
+    return (f'<!DOCTYPE html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url={to}">\n'
+            f'<link rel="canonical" href="{SITE}{to}">\n<title>Chronex Launcher</title>\n</head>\n<body>\n<p><a href="{to}">Chronex Launcher</a></p>\n</body>\n</html>\n')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apps-root", default=r"E:\OwnLauncher\projects")
     ap.add_argument("--catalog", default=r"E:\OwnLauncher\nimvoro\catalog.json")
     ap.add_argument("--launcher-icon", default=r"E:\OwnLauncher\nimvoro\src-tauri\icons\128x128@2x.png")
     ap.add_argument("--launcher-shots", default=r"E:\OwnLauncher\nimvoro\docs\screenshots")
-    ap.add_argument("--chronex-manifest", default=r"E:\OwnLauncher\projects\Chronex\desktop\public-repo\nimvoro.json")
     args = ap.parse_args()
 
     apps = sorted(load_apps(args), key=lambda a: a["name"].lower())
@@ -616,10 +620,15 @@ def main():
         t = tr(lang)
         build_home(lang, apps, nim, t)
         for a in allapps:
-            build_app(lang, a, [o for o in apps], t)
+            if not a.get("external"):
+                build_app(lang, a, [o for o in apps], t)
         build_doc(lang, "notora/privacy", T[lang]["p_title"], PRIVACY[lang], T[lang]["n_privacy"], t)
         build_doc(lang, "notora/terms", T[lang]["t_title"], TERMS[lang], T[lang]["n_terms"], t)
     build_404(tr("en"))
+    # the launcher's pages were at /ru/chronex/ before; search engines know those addresses
+    for lang, to in LAUNCHER_SITE.items():
+        if lang != "en":
+            write(out_path(lang, "chronex"), redirect(lang, to))
 
     # remove files of the previous design
     for old in (ROOT / "assets" / "favicon.png", ROOT / "assets" / "nimvoro.png"):
@@ -627,7 +636,7 @@ def main():
             old.unlink()
     shutil.rmtree(ROOT / "assets" / "apps", ignore_errors=True)
 
-    rels = [""] + [a["id"] + "/" for a in allapps] + ["notora/privacy/", "notora/terms/"]
+    rels = [""] + [a["id"] + "/" for a in allapps if not a.get("external")] + ["notora/privacy/", "notora/terms/"]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
     for rel in rels:
         for lang in LANGS:

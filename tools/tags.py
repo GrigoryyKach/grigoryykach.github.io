@@ -44,7 +44,7 @@ APP_TAGS = {
     "dice-roller": ["games", "utilities"],
     "planora": ["productivity", "time"],
     "timelyx": ["productivity", "time", "monitoring"],
-    "chronex": ["games", "time"],
+    "chronex-launcher": ["games", "time"],
     "padyx": ["games", "hardware"],
     "thermora": ["utilities", "system", "monitoring"],
     "cashcycle": ["finance", "productivity"],

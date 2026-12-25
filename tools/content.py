@@ -9,12 +9,6 @@ RELEASES_NOTORA = "https://github.com/GrigoryyKach/notora/releases/latest"
 DONATE = "https://donatello.to/MicsGame"
 LAUNCHER_REPO = "GrigoryyKach/nimvoro"
 
-# shortcut: site-side addition while chronex-app's nimvoro.json lacks it; drop once the manifest lists Steam launch.
-EXTRA_FEATURES = {"chronex": {
-    "en": {"title": "Launch through Steam", "text": "Steam games are started through Steam, so they do not open twice. A switch runs the chosen file itself instead, for mod loaders."},
-    "ru": {"title": "Запуск через Steam", "text": "Игры Steam запускаются через Steam и не открываются дважды. Переключатель позволяет вместо этого запускать сам выбранный файл, для мод-лоадеров."},
-    "uk": {"title": "Запуск через Steam", "text": "Ігри Steam запускаються через Steam і не відкриваються двічі. Перемикач дає змогу натомість запускати сам вибраний файл, для мод-лоадерів."},
-}}
 GOOGLE_POLICY = "https://developers.google.com/terms/api-services-user-data-policy"
 GOOGLE_PERMS = "https://myaccount.google.com/permissions"
 DRIVE = "https://drive.google.com/"

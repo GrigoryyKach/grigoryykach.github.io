@@ -79,7 +79,8 @@ def resolve(page, ref):
 
 
 def check_pages():
-    pages = [p for p in sorted(ROOT.rglob("*.html")) if ".git" not in p.parts]
+    # chronex/ is Chronex Launcher's own site, built and tested in its repository and copied here by tools/chronex.py
+    pages = [p for p in sorted(ROOT.rglob("*.html")) if ".git" not in p.parts and p.relative_to(ROOT).parts[0] != "chronex"]
     parsed, n = {}, 0
     for pg in pages:
         text = pg.read_text(encoding="utf-8")
@@ -159,10 +160,6 @@ def check_apps(args):
             errors.append(f"{a['id']}: category {a['category']!r} has no tag in CATEGORY_TAG")
         elif mt[0] != cat:
             errors.append(f"{a['id']}: the first tag must be the category tag {cat!r}, got {mt[0]!r}")
-        for key in ("win_asset", "linux_asset", "mac_asset"):
-            name = a.get(key)
-            if name and re.search(r"\d+\.\d+", name):
-                errors.append(f"{a['id']}: release asset {name!r} has a version number; releases/latest/download/<asset> needs a stable name")
         v = accent_vars(a["accent"][0], a["accent"][1])
         for i, (bg, card) in enumerate((("#fafafa", "#ffffff"), ("#141415", "#19191b"))):
             if contrast(v["fill"][i], v["on"][i]) < 4.5:
@@ -170,6 +167,15 @@ def check_apps(args):
             for b in (bg, card):
                 if contrast(v["text"][i], b) < 4.5:
                     errors.append(f"{a['id']}: accent text contrast {contrast(v['text'][i], b):.2f} < 4.5")
+        if a.get("external"):
+            for lang in LANGS:
+                if not (ROOT / a["href"][lang].lstrip("/") / "index.html").exists():
+                    errors.append(f"{a['id']}: no {lang} site, run tools/chronex.py")
+            continue
+        for key in ("win_asset", "linux_asset", "mac_asset"):
+            name = a.get(key)
+            if name and re.search(r"\d+\.\d+", name):
+                errors.append(f"{a['id']}: release asset {name!r} has a version number; releases/latest/download/<asset> needs a stable name")
         for lang in LANGS:
             rel = f"{a['id']}/index.html"
             p = ROOT / rel if lang == "en" else ROOT / lang / rel
@@ -178,7 +184,7 @@ def check_apps(args):
             elif (a["mac_url"] or "") not in (html := p.read_text(encoding="utf-8")) or ("dl-mac" in html) != bool(a["mac_url"]):
                 errors.append(f"{a['id']}: {lang} page does not match the manifest's macOS build, run tools/build.py")
     sm = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-    for a in apps + [{"id": "nimvoro"}]:
+    for a in [a for a in apps if not a.get("external")] + [{"id": "nimvoro"}]:
         if f"/{a['id']}/</loc>" not in sm:
             errors.append(f"{a['id']}: missing from sitemap.xml")
     for f in ROOT.rglob("*.webp"):
@@ -206,7 +212,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apps-root", default=r"E:\OwnLauncher\projects")
     ap.add_argument("--catalog", default=r"E:\OwnLauncher\nimvoro\catalog.json")
-    ap.add_argument("--chronex-manifest", default=r"E:\OwnLauncher\projects\Chronex\desktop\public-repo\nimvoro.json")
     args = ap.parse_args()
     pages, refs = check_pages()
     napps = check_apps(args)
